@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraftArena — Graft. Fight. Win.</title>
+<meta name="description" content="Build a battle bot by grafting modules from 8 languages. Python brain, Node reflexes, Go shield — one bot, zero glue code. Powered by Graftcode.">
+<link rel="icon" href="logo.svg">
+<style>
+:root{--ink:#0b1210;--panel:#12201b;--panel2:#182b23;--line:#24443a;--amber:#f5b53f;--coral:#ff6b4a;--mint:#3ddc97;--text:#eef5f0;--muted:#9db8ab}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--text);font-family:ui-sans-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+header img{width:40px;height:40px}
+header b{font-size:20px;letter-spacing:.5px}
+header .tag{color:var(--muted);font-size:13px}
+header .sp{flex:1}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--amber)}
+.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.ticker div{display:inline-block;padding:8px 0;animation:tick 28s linear infinite;color:var(--muted);font-size:13px}
+.ticker b{color:var(--mint)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.hero{padding:44px 20px 10px;text-align:center;position:relative}
+.hero h1{font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-1px}
+.hero h1 .a{color:var(--amber)}.hero h1 .c{color:var(--coral)}.hero h1 .m{color:var(--mint)}
+.hero p{color:var(--muted);max-width:620px;margin:16px auto 0;font-size:17px;line-height:1.55}
+.stats{display:flex;gap:28px;justify-content:center;margin:26px 0 6px;flex-wrap:wrap}
+.stats div{text-align:center}
+.stats b{font-size:30px;color:var(--amber);font-variant-numeric:tabular-nums}
+.stats span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.5px}
+main{max-width:1060px;margin:0 auto;padding:20px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin:26px 0 12px}
+h2 b{color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s;position:relative}
+.card:hover{transform:translateY(-3px)}
+.card.sel{border-color:var(--amber);background:var(--panel2)}
+.card.sel::after{content:"GRAFTED";position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:1px;color:var(--ink);background:var(--amber);border-radius:4px;padding:2px 6px;font-weight:700}
+.card .lang{font-size:11px;letter-spacing:1.5px;color:var(--mint);text-transform:uppercase}
+.card .name{font-size:18px;font-weight:700;margin:4px 0 8px}
+.card .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.card .row b{color:var(--text);font-variant-numeric:tabular-nums}
+.loadout{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.slot{flex:1;min-width:200px;background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:14px}
+.slot h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.slot .big{font-size:22px;font-weight:800;margin:6px 0}
+.slot .sub{color:var(--muted);font-size:13.5px;line-height:1.6}
+.vs{align-self:center;font-weight:900;color:var(--coral);font-size:22px}
+.fight{display:block;width:100%;margin:22px 0 6px;padding:18px;font-size:20px;font-weight:900;letter-spacing:2px;border:0;border-radius:14px;background:var(--amber);color:#201503;cursor:pointer;transition:transform .15s}
+.fight:hover{transform:scale(1.01)}.fight:active{transform:scale(.98)}
+.fight:disabled{opacity:.45;cursor:not-allowed}
+.arena-wrap{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas#arena{width:100%;display:block}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
+.bar label{font-size:12px;letter-spacing:1px;color:var(--muted);display:flex;justify-content:space-between}
+.track{height:12px;background:#0a0f0d;border-radius:6px;overflow:hidden;margin-top:5px}
+.fill{height:100%;width:100%;transition:width .45s cubic-bezier(.22,1,.36,1)}
+#fillA{background:var(--mint)}#fillB{background:var(--coral)}
+#log{height:150px;overflow:auto;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.75}
+#log .crit{color:var(--amber);font-weight:700}
+#log div{animation:rise .3s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.result{display:none;text-align:center;padding:26px 16px}
+.result.show{display:block;animation:rise .4s cubic-bezier(.22,1,.36,1)}
+.result h3{font-size:36px}
+.result p{color:var(--muted);margin:8px 0 16px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer;margin:0 5px}
+.btn.primary{background:var(--mint);color:#04240f;border:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.6;color:var(--muted);font-size:14.5px}
+.how b{color:var(--text);display:block;margin-bottom:6px;font-size:16px}
+.how code{color:var(--mint);font-size:13px}
+footer{padding:34px 20px;text-align:center;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);margin-top:40px;line-height:1.8}
+footer a{color:var(--amber)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="GraftArena logo">
+  <div><b>GraftArena</b><div class="tag">one bot · eight languages · zero glue code</div></div>
+  <div class="sp"></div>
+  <span class="pill mono" id="streakPill">streak 0 · wins 0</span>
+</header>
+<div class="ticker"><div id="tickerInner"></div></div>
+
+<section class="hero">
+  <h1><span class="a">Graft.</span> <span class="c">Fight.</span> <span class="m">Win.</span></h1>
+  <p>Pick 3 modules from 8 languages and graft them into one battle bot.
+     Python thinks, Node dodges, Go blocks — called like local functions through
+     <b style="color:var(--text)">Graftcode</b>, no APIs, no DTOs, no glue.</p>
+  <div class="stats">
+    <div><b data-count="8">0</b><span>languages</span></div>
+    <div><b data-count="0" id="statGlue">0</b><span>lines of glue</span></div>
+    <div><b data-count="56">0</b><span>loadout combos</span></div>
+    <div><b data-count="100">0</b><span>% deterministic</span></div>
+  </div>
+</section>
+
+<main>
+  <h2><b>01</b> · Graft 3 modules</h2>
+  <div class="grid" id="grid"></div>
+
+  <h2><b>02</b> · The matchup</h2>
+  <div class="loadout">
+    <div class="slot"><h3>Your bot</h3><div class="big" id="nameA">—</div><div class="sub" id="statsA">Pick 3 grafts above.</div></div>
+    <div class="vs">VS</div>
+    <div class="slot"><h3>Rival bot</h3><div class="big" id="nameB">—</div><div class="sub" id="statsB"></div></div>
+  </div>
+  <button class="fight" id="fightBtn" disabled>FIGHT</button>
+  <p class="mono" style="text-align:center;color:var(--muted);font-size:12.5px" id="seedLine"></p>
+
+  <h2><b>03</b> · Arena</h2>
+  <div class="arena-wrap">
+    <canvas id="arena" width="1020" height="340"></canvas>
+    <div class="bars">
+      <div class="bar"><label><span id="labelA">YOUR BOT</span><span id="hpA"></span></label><div class="track"><div class="fill" id="fillA"></div></div></div>
+      <div class="bar"><label><span id="labelB">RIVAL</span><span id="hpB"></span></label><div class="track"><div class="fill" id="fillB"></div></div></div>
+    </div>
+    <div id="log" class="mono"><div style="color:var(--muted)">Arena idle. Graft 3 modules and hit FIGHT.</div></div>
+    <div class="result" id="result">
+      <h3 id="resultTitle"></h3><p id="resultSub"></p>
+      <button class="btn primary" id="shareBtn">Download share card</button>
+      <button class="btn" id="againBtn">New rival</button>
+    </div>
+  </div>
+
+  <h2 class="reveal"><b>04</b> · Local leaderboard</h2>
+  <div class="arena-wrap reveal" style="padding:6px 8px"><table>
+    <thead><tr><th>#</th><th>Loadout</th><th>Result</th><th>Rounds</th><th>Seed</th></tr></thead>
+    <tbody id="board"><tr><td colspan="5" style="color:var(--muted)">No battles yet — yours will be first.</td></tr></tbody>
+  </table></div>
+
+  <h2 class="reveal"><b>05</b> · How Graftcode powers it</h2>
+  <div class="how reveal">
+    <div><b>Python brain, hosted</b>The battle engine is a plain Python class (<code>services/arena_brain.py</code>). One command — <code>gg --modules ./services</code> — and Graftcode Gateway exposes every public method. No routes written.</div>
+    <div><b>Node calls it like local</b>The consumer installs a generated, strongly-typed Graft (<code>@graft/graft-arena-brain</code>) and calls <code>ArenaBrain.battle(...)</code> as if Python lived in the same process.</div>
+    <div><b>Same seed, same fight</b>This browser demo runs a 1:1 JS mirror of the Python engine. Parity is test-proven: identical winner, rounds and log on every seed in the suite.</div>
+  </div>
+</main>
+
+<footer>
+  GraftArena — built for <a href="https://spaces.geekroom.co.in/hackathons/graft-hacks">Graft Hacks</a> (Geek Room × Graftcode)<br>
+  <span class="mono">gg --modules ./services</span> · zero endpoints · zero DTOs · zero glue
+</footer>
+
+<script type="module">
+import { GRAFTS, botStats, battle } from "./web/engine.js";
+const $ = (id) => document.getElementById(id);
+const ids = Object.keys(GRAFTS);
+let picked = ["py-brain", "node-reflex", "go-shield"];
+let rival = [], seed = 0, fighting = false;
+const store = JSON.parse(localStorage.getItem("graftarena") || '{"wins":0,"streak":0,"board":[]}');
+const save = () => localStorage.setItem("graftarena", JSON.stringify(store));
+
+$("tickerInner").innerHTML = Array(2).fill(ids.map(id =>
+  `<b>${GRAFTS[id].language}</b> ${GRAFTS[id].name} atk ${GRAFTS[id].atk} · def ${GRAFTS[id].def} · spd ${GRAFTS[id].spd}`).join(" &nbsp;///&nbsp; ")).join(" &nbsp;///&nbsp; ");
+
+document.querySelectorAll("[data-count]").forEach(el => {
+  const target = +el.dataset.count, t0 = performance.now();
+  const step = (t) => { const p = Math.min(1, (t - t0) / 1100);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")))
+  .observe(document.querySelector(".how"));
+
+function renderGrid() {
+  $("grid").innerHTML = ids.map(id => { const g = GRAFTS[id]; return `
+    <div class="card ${picked.includes(id) ? "sel" : ""}" data-id="${id}" role="button" tabindex="0">
+      <div class="lang">${g.language}</div><div class="name">${g.name}</div>
+      <div class="row"><span>ATK</span><b>${g.atk}</b></div>
+      <div class="row"><span>DEF</span><b>${g.def}</b></div>
+      <div class="row"><span>SPD</span><b>${g.spd}</b></div>
+      <div class="row"><span>HP</span><b>+${g.hp}</b></div>
+    </div>`; }).join("");
+  document.querySelectorAll(".card").forEach(c => c.onclick = () => {
+    const id = c.dataset.id;
+    if (picked.includes(id)) picked = picked.filter(x => x !== id);
+    else { if (picked.length >= 3) picked.shift(); picked.push(id); }
+    renderGrid(); renderMatchup();
+  });
+}
+const botName = (l) => l.map(id => GRAFTS[id].name).join(" + ") || "—";
+const statLine = (l) => { if (!l.length) return "—"; const s = botStats(l);
+  return `ATK ${s.atk} · DEF ${s.def} · SPD ${s.spd} · HP ${s.hp}<br>${s.languages.join(" × ")}${s.languages.length > 1 ? ` · polyglot +${2*(s.languages.length-1)} ATK` : ""}`; };
+
+function newRival() {
+  rival = [...ids].sort(() => Math.random() - .5).slice(0, 3);
+  seed = Math.floor(Math.random() * 900000) + 1000;
+}
+function renderMatchup() {
+  $("nameA").textContent = botName(picked);
+  $("statsA").innerHTML = picked.length ? statLine(picked) : "Pick 3 grafts above.";
+  $("nameB").textContent = botName(rival);
+  $("statsB").innerHTML = statLine(rival);
+  $("seedLine").textContent = `seed ${seed} · same seed + same loadouts = same fight, in Python and in JS`;
+  $("fightBtn").disabled = picked.length !== 3 || fighting;
+  $("streakPill").textContent = `streak ${store.streak} · wins ${store.wins}`;
+  drawArena(0, 0, null);
+  const a = botStats(picked.length ? picked : ["py-brain"]), b = botStats(rival);
+  $("hpA").textContent = a.hp; $("hpB").textContent = b.hp;
+  $("fillA").style.width = "100%"; $("fillB").style.width = "100%";
+}
+function renderBoard() {
+  if (!store.board.length) return;
+  $("board").innerHTML = store.board.slice(0, 8).map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${r.loadout}</td><td>${r.won ? "🏆 WIN" : "loss"}</td><td>${r.rounds}</td><td class="mono">${r.seed}</td></tr>`).join("");
+}
+
+// --- canvas arena: two bots, lunge + shake + damage numbers ---
+const cv = $("arena"), ctx = cv.getContext("2d");
+let dmgFx = [];
+function bot(x, y, color, label, lunge, shake, flip) {
+  ctx.save(); ctx.translate(x + lunge + shake, y);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(-52, -70, 104, 110, 18); ctx.fill();
+  ctx.fillStyle = "#0b1210";
+  ctx.beginPath(); ctx.roundRect(-38, -52, 76, 34, 10); ctx.fill();
+  ctx.fillStyle = "#3ddc97";
+  ctx.beginPath(); ctx.arc(flip ? 16 : -16, -35, 7, 0, 7); ctx.arc(flip ? -16 : 16, -35, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(flip ? -86 : 52, -30, 34, 16, 8); ctx.fill(); // arm toward rival
+  ctx.fillRect(-40, 44, 26, 34); ctx.fillRect(14, 44, 26, 34);               // legs
+  ctx.strokeStyle = color; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(0, -96); ctx.stroke();
+  ctx.fillStyle = "#f5b53f"; ctx.beginPath(); ctx.arc(0, -102, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#eef5f0"; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center";
+  ctx.fillText(label, 0, 112);
+  ctx.restore();
+}
+function drawArena(lungeA, lungeB, shakeSide) {
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = "#0e1a15"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1d362b"; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 51) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  ctx.fillStyle = "#24443a"; ctx.fillRect(0, H - 62, W, 3);
+  ctx.fillStyle = "rgba(245,181,63,.14)";
+  ctx.beginPath(); ctx.ellipse(W / 2, H - 58, 330, 26, 0, 0, 7); ctx.fill();
+  const sh = shakeSide ? (Math.random() - .5) * 14 : 0;
+  bot(W * .27, H - 150, "#2f9e6e", "YOUR BOT", lungeA, shakeSide === "A" ? sh : 0, false);
+  bot(W * .73, H - 150, "#c9502f", "RIVAL", -lungeB, shakeSide === "B" ? sh : 0, true);
+  dmgFx = dmgFx.filter(f => f.life > 0);
+  for (const f of dmgFx) {
+    ctx.fillStyle = f.crit ? "#f5b53f" : "#ffffff";
+    ctx.font = `900 ${f.crit ? 40 : 28}px system-ui`; ctx.textAlign = "center";
+    ctx.globalAlpha = Math.min(1, f.life / 18);
+    ctx.fillText((f.crit ? "CRIT " : "") + "-" + f.dmg, f.x, f.y - (46 - f.life) * 1.6);
+    ctx.globalAlpha = 1; f.life--;
+  }
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function animateLunge(side) {
+  for (let i = 0; i <= 10; i++) { const p = Math.sin(i / 10 * Math.PI) * 120;
+    drawArena(side === "A" ? p : 0, side === "B" ? p : 0, null); await sleep(24); }
+}
+
+$("fightBtn").onclick = async () => {
+  if (fighting || picked.length !== 3) return;
+  fighting = true; renderMatchup();
+  $("result").classList.remove("show");
+  const res = battle(seed, picked, rival);
+  const maxA = res.statsA.hp, maxB = res.statsB.hp;
+  $("log").innerHTML = "";
+  for (const e of res.log) {
+    await animateLunge(e.side);
+    dmgFx.push({ dmg: e.dmg, crit: e.crit, life: 46,
+                 x: cv.width * (e.side === "A" ? .73 : .27), y: 110 });
+    for (let i = 0; i < 7; i++) { drawArena(0, 0, e.side === "A" ? "B" : "A"); await sleep(30); }
+    drawArena(0, 0, null);
+    $("hpA").textContent = e.hpA; $("hpB").textContent = e.hpB;
+    $("fillA").style.width = (e.hpA / maxA * 100) + "%";
+    $("fillB").style.width = (e.hpB / maxB * 100) + "%";
+    const verb = GRAFTS[(e.side === "A" ? picked : rival)[e.round % 3]].verb;
+    const div = document.createElement("div");
+    div.innerHTML = `R${e.round} ${e.side === "A" ? "Your bot" : "Rival"} ${verb} — <span class="${e.crit ? "crit" : ""}">${e.dmg}${e.crit ? " CRIT" : ""} dmg</span>`;
+    $("log").appendChild(div); $("log").scrollTop = 1e6;
+    await sleep(260);
+  }
+  const won = res.winner === "A";
+  store.wins += won ? 1 : 0;
+  store.streak = won ? store.streak + 1 : 0;
+  store.board.unshift({ loadout: botName(picked), won, rounds: res.rounds, seed });
+  save(); renderBoard();
+  $("resultTitle").textContent = won ? "🏆 Victory" : "Defeated";
+  $("resultTitle").style.color = won ? "var(--amber)" : "var(--coral)";
+  $("resultSub").textContent = `${res.rounds} rounds · seed ${seed} · replay it in Python: ArenaBrain.battle(${seed}, ...) gives the identical log.`;
+  $("result").classList.add("show");
+  if (won) confetti();
+  fighting = false; renderMatchup();
+};
+$("againBtn").onclick = () => { newRival(); $("result").classList.remove("show");
+  $("log").innerHTML = '<div style="color:var(--muted)">New rival grafted. Hit FIGHT.</div>'; renderMatchup(); };
+
+function confetti() {
+  const c = document.createElement("canvas");
+  c.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9";
+  c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const x = c.getContext("2d"), parts = Array.from({length: 130}, () => ({
+    x: Math.random() * c.width, y: -20 - Math.random() * 200,
+    vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3.5,
+    s: 5 + Math.random() * 7, r: Math.random() * 7,
+    col: ["#f5b53f", "#3ddc97", "#ff6b4a", "#eef5f0"][Math.floor(Math.random() * 4)]}));
+  const t0 = performance.now();
+  (function frame(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.r += .08;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col;
+      x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore(); }
+    if (t - t0 < 2600) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+
+$("shareBtn").onclick = () => {
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630;
+  const x = c.getContext("2d");
+  x.fillStyle = "#0b1210"; x.fillRect(0, 0, 1200, 630);
+  x.strokeStyle = "#24443a"; x.lineWidth = 4; x.strokeRect(24, 24, 1152, 582);
+  x.fillStyle = "#f5b53f"; x.font = "900 64px system-ui";
+  x.fillText("Graft. Fight. Win.", 70, 130);
+  x.fillStyle = "#eef5f0"; x.font = "bold 40px system-ui";
+  x.fillText(botName(picked), 70, 240);
+  x.fillStyle = "#9db8ab"; x.font = "30px system-ui";
+  x.fillText(`streak ${store.streak} · wins ${store.wins} · seed ${seed}`, 70, 310);
+  x.fillText("One bot. Eight languages. Zero glue code.", 70, 380);
+  x.fillStyle = "#3ddc97"; x.font = "28px ui-monospace,monospace";
+  x.fillText("gg --modules ./services  ·  GraftArena × Graftcode", 70, 540);
+  const a = document.createElement("a");
+  a.download = "graftarena-share.png"; a.href = c.toDataURL("image/png"); a.click();
+};
+
+newRival(); renderGrid(); renderMatchup(); renderBoard();
+</script>
+</body>
+</html>

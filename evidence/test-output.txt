@@ -1,0 +1,9 @@
+test_battle_deterministic (tests.test_parity.TestArenaBrain.test_battle_deterministic) ... ok
+test_catalog_has_8_languages (tests.test_parity.TestArenaBrain.test_catalog_has_8_languages) ... ok
+test_polyglot_bonus (tests.test_parity.TestArenaBrain.test_polyglot_bonus) ... ok
+test_python_js_parity (tests.test_parity.TestArenaBrain.test_python_js_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.210s
+
+OK
